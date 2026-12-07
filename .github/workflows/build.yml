@@ -24,8 +24,14 @@ jobs:
         run: |
           mkdir -p work out
           shopt -s nullglob
-          for z in *.zip; do unzip -oq "$z" -d work; done
-          for d in work/*/; do n=$(basename "$d"); (cd "$d" && gradle assembleDebug --no-daemon -Pandroid.useAndroidX=true); cp "$d"/app/build/outputs/apk/debug/*.apk "out/$n.apk"; done
+          for z in *.zip; do unzip -oq "$z" -x '__MACOSX/*' '*/.DS_Store' -d work; done
+          rm -rf work/__MACOSX
+          for d in work/*/; do
+            n=$(basename "$d")
+            [ -f "$d/settings.gradle" ] || [ -f "$d/settings.gradle.kts" ] || { echo "skip $d"; continue; }
+            (cd "$d" && gradle assembleDebug --no-daemon -Pandroid.useAndroidX=true)
+            cp "$d"/app/build/outputs/apk/debug/*.apk "out/$n.apk"
+          done
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
