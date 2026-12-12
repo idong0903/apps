@@ -29,7 +29,7 @@ jobs:
           for d in work/*/; do
             n=$(basename "$d")
             [ -f "$d/settings.gradle" ] || [ -f "$d/settings.gradle.kts" ] || { echo "skip $d"; continue; }
-            (cd "$d" && gradle assembleDebug --no-daemon -Pandroid.useAndroidX=true)
+            (cd "$d" && gradle assembleDebug --no-daemon -Pandroid.useAndroidX=true -PbuildNum=${{ github.run_number }})
             cp "$d"/app/build/outputs/apk/debug/*.apk "out/$n.apk"
           done
       - uses: softprops/action-gh-release@v2
